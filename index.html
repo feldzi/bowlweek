@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15131b);--ink:light-dark(#1d1a26,#f3f0f8);--mute:light-dark(#5f5a6d,#aaa4b8);--card:light-dark(#f4f2f8,#221f2b);--line:light-dark(#e5e1ec,#353042);--sel:light-dark(#1d1a26,#FFD23F);--selink:light-dark(#fff,#1d1a26);--sun:#FFD23F;--tom:#FF5A36;--mint:#2EC4B6;--pink:#FF5C93;--sky:#5B9BFF;--dk:#1d1a26}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15131b);--ink:light-dark(#1d1a26,#f3f0f8);--mute:light-dark(#5f5a6d,#aaa4b8);--card:light-dark(#f4f2f8,#221f2b);--line:light-dark(#e5e1ec,#353042);--sel:light-dark(#1d1a26,#FFD23F);--selink:light-dark(#fff,#1d1a26);--sun:#FFD23F;--tom:#FF5A36;--mint:#2EC4B6;--pink:#FF5C93;--grape:#C4A1FF;--sky:#5B9BFF;--dk:#1d1a26}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}button,a,label,summary{touch-action:manipulation}
@@ -28,7 +28,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}input[type=text],i
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .band{color:var(--dk);padding:calc(14px + env(safe-area-inset-top)) 0 22px}.band h1{font-size:clamp(34px,8vw,50px);font-weight:700}
-.sun{background:var(--sun)}.tom{background:var(--tom)}.mint{background:var(--mint)}.pink{background:var(--pink)}.sky{background:var(--sky)}
+.sun{background:var(--sun)}.tom{background:var(--tom)}.mint{background:var(--mint)}.pink{background:var(--pink)}.grape{background:var(--grape)}.sky{background:var(--sky)}
 .brand{display:flex;align-items:center;gap:8px;font:700 18px Fredoka,sans-serif;margin-bottom:14px}.brand svg{width:30px;height:30px}.brand small{margin-left:auto;font:600 12px "DM Sans",sans-serif;background:rgba(255,255,255,.55);padding:4px 10px;border-radius:99px}
 .eyebrow{font-weight:700;font-size:15px;opacity:.85;margin-bottom:6px}
 .h2{font-size:26px;margin:28px 0 12px}
@@ -46,7 +46,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}input[type=text],i
 <body>
 <style>
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav.tabs a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);text-decoration:none;padding:7px 0 5px;border-radius:16px;min-height:52px}
+nav.tabs a{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);text-decoration:none;padding:7px 0 5px;border-radius:16px;min-height:52px}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current=page]{color:var(--ink);background:var(--card)}
 nav.tabs a[aria-current=page] svg{stroke:var(--tom)}
@@ -59,6 +59,7 @@ nav.tabs a[aria-current=page] svg{stroke:var(--tom)}
 <a href="#prep" data-t="prep"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Prep</a>
 <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Shop</a>
 <a href="#bowls" data-t="bowls"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg>Bowls</a>
+<a href="#history" data-t="history"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg>History</a>
 <a href="#build" data-t="build"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Build</a>
 </nav>
 <div id="modal"></div>
@@ -172,6 +173,29 @@ nav.tabs a{flex:none;max-width:none;min-height:64px;justify-content:center}
 .wrap{padding-left:20px}#toast{bottom:24px}
 }
 @media(max-height:720px){.band{padding-bottom:16px}.band h1{font-size:clamp(30px,6vw,40px)}.brand{margin-bottom:10px}.stats{margin-top:12px}.stats b{font-size:22px}.stats div{padding:8px 10px}}
+</style>
+<style>
+.hcard{background:var(--card);border-radius:22px;padding:16px;margin:12px 0}
+.hcard h3{font-size:21px;margin:0 0 4px}.hcard>p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.hgrid{display:grid;gap:12px}@media(min-width:680px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid .hcard{margin:0}}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px;border-radius:8px}
+.br:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.bl{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bl svg{flex:none;width:22px;height:22px}
+.bt{height:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--hc)}
+.br b{text-align:right}.stk .br{grid-template-columns:minmax(0,1fr) 2.6em;row-gap:4px}.stk .bl{grid-column:1/-1;white-space:normal}.stk{gap:12px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px;color:var(--mute);min-width:0}
+.col i{display:block;width:100%;max-width:34px;background:var(--hc);border-radius:4px 4px 0 0;min-height:3px}
+.col b{color:var(--ink);font-size:12px}
+.wlog{border-bottom:1px solid var(--line);padding:14px 0}
+.wlog header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.wlog header b{font:600 18px Fredoka,sans-serif;margin-right:auto}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;background:var(--card)}.tag.ok{background:var(--mint);color:var(--dk)}
+.wb{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0}.wb svg{width:44px;height:44px;display:block}
+.wb small{color:var(--mute)}.rt{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.rt button,.wlog header button{border:0;background:var(--card);border-radius:99px;min-height:36px;padding:0 12px;font-weight:700;font-size:13px}
+.rt button[aria-pressed=true]{background:var(--sel);color:var(--selink)}
+.cookb{width:100%;margin-top:14px}
 </style>
 <script>
 {
@@ -413,13 +437,15 @@ let S=blank();try{const j=JSON.parse(localStorage.getItem(LK));if(j&&j.v===1)S=c
 let SYNC='Saved on this device',dbDoc=null,ready=false,tmr=null,chain=Promise.resolve();
 function sync(t){SYNC=t;const el=$('#sync');if(el)el.textContent=t}
 function persist(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
-function save(){S.u=Date.now();persist();queue()}
+function save(){const w=S.weeks[CUR];if(w){w.ed=1;if(w.cooked)snapWeek(CUR)}S.u=Date.now();persist();queue()}
+function snapWeek(k){const w=S.weeks[k];if(!w)return;const sv=servs(w);w.log=w.slots.map((x,i)=>{const r=R(x.r);return{r:r.id,n:r.name,p:r.protein,f:r.flavor,b:r.base,s:sv[i]}});w.rate=w.rate||{}}
+function rated(){const m={};Object.keys(S.weeks).sort().forEach(k=>{const w=S.weeks[k];if(w.cooked&&w.rate)Object.entries(w.rate).forEach(([id,v])=>{m[id]=v})});return m}
 function queue(){if(!dbDoc||!ready)return;clearTimeout(tmr);tmr=setTimeout(()=>{const snap=JSON.parse(JSON.stringify(S));chain=chain.then(()=>dbDoc.set(snap)).then(()=>sync('Synced'),()=>sync('Saved on this device'))},700)}
 
 const allR=()=>RECIPES.concat(S.custom);
 const R=id=>id==='preview'?{...B,id:'preview',name:B.name||autoName(B)}:(allR().find(r=>r.id===id)||RECIPES[0]);
 const allowed=r=>S.set.prot[r.protein]!==false&&S.set.base[r.base]!==false;
-function wpick(a,rnd){const ws=a.map(r=>S.fav[r.id]?3:1);let t=ws.reduce((x,y)=>x+y,0)*rnd();for(let i=0;i<a.length;i++){t-=ws[i];if(t<=0)return a[i]}return a[a.length-1]}
+function wpick(a,rnd){const rt=rated(),ws=a.map(r=>(S.fav[r.id]?3:1)*(rt[r.id]===1?1.5:rt[r.id]===-1?.25:1));let t=ws.reduce((x,y)=>x+y,0)*rnd();for(let i=0;i<a.length;i++){t-=ws[i];if(t<=0)return a[i]}return a[a.length-1]}
 function pickSome(n,rnd,taken,excl=[]){const out=[],mixC=S.set.mixc!==false;for(let i=0;i<n;i++){const used=taken.concat(out);let pool=allR().filter(r=>allowed(r)&&!excl.includes(r.id)&&!used.some(u=>u.id===r.id));if(!pool.length)pool=allR().filter(r=>!used.some(u=>u.id===r.id));if(!pool.length)pool=allR();
  const nc=r=>!mixC||!used.some(u=>cuis(u)===cuis(r)),np=r=>!used.some(u=>u.protein===r.protein),nb=r=>!used.some(u=>u.base===r.base);
  const tiers=[r=>nc(r)&&np(r)&&nb(r),r=>nc(r)&&np(r),r=>nc(r),r=>np(r)&&nb(r),r=>np(r),()=>true];
@@ -494,6 +520,7 @@ function vWeek(){
   <div class="sact"><button data-a="open" data-id="${esc(r.id)}" data-s="${sv[i]}">Recipe</button><button data-a="swap" data-i="${i}">Swap</button><button data-a="pick" data-i="${i}">Choose</button><button data-a="lock" data-i="${i}" aria-pressed="${!!x.lock}">${x.lock?'Locked':'Lock'}</button></div></div></article>`}).join('')}</div>
  <h2 class="h2">Lunch lineup</h2>
  <div class="days" style="--n:${S.set.days}">${dm.map((d,di)=>{const u=[...new Set(d)];return`<div class="day"><b>${DN[di]}</b>${u.map(i=>{const c=d.filter(x=>x===i).length;return`<i>${bowlSVG(R(w.slots[i].r),42)}</i><small>Bowl ${i+1}${S.set.people>1&&u.length>1?' ×'+c:''}</small>`}).join('')}</div>`}).join('')}</div>
+ <button class="btn ${w.cooked?'':'pri '}cookb" data-a="cook" data-k="${CUR}" aria-pressed="${!!w.cooked}">${w.cooked?'Prepped and logged in History. Tap to undo':'Mark this week as prepped'}</button>
  ${w.slots.some(x=>PROT[R(x.r).protein].keep<=3)?'<p class="note">Salmon bowls are lined up early in the week. Cooked fish is best within 3 days.</p>':''}
  </section>`;
 }
@@ -542,6 +569,50 @@ function vBuild(){
  <div class="row"><button class="btn" data-a="bprev">Preview recipe</button><button class="btn" data-a="brand">Surprise me</button></div></section>`;
 }
 
+/* ---------- history ---------- */
+const shortD=k=>dateOf(k).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function bars(rows,unit,icon){const mx=Math.max(1,...rows.map(r=>r.v));return`<div class="bars${icon?' stk':''}">${rows.map(r=>`<div class="br" title="${esc(r.l)}: ${r.v} ${unit}"><span class="bl">${icon?icon(r):''}${esc(r.l)}</span><span class="bt"><i style="width:${(r.v/mx*100).toFixed(1)}%"></i></span><b>${r.v}</b></div>`).join('')}</div>`}
+function tally(logs,key,label){const m={};logs.forEach(x=>{const k=key(x);(m[k]=m[k]||{k,l:label(x),v:0,x}).v+=x.s});return Object.values(m).sort((a,b)=>b.v-a.v||a.l.localeCompare(b.l))}
+function vHist(){
+ const ks=Object.keys(S.weeks).sort().reverse(),cooked=ks.filter(k=>S.weeks[k].cooked&&S.weeks[k].log),planned=ks.filter(k=>!S.weeks[k].cooked&&S.weeks[k].ed&&k<=planWeek());
+ const logs=cooked.flatMap(k=>S.weeks[k].log.map(x=>({...x,k})));
+ const lunches=logs.reduce((a,x)=>a+x.s,0),tried=new Set(logs.map(x=>x.r)).size,rt=rated();
+ let streak=0;{let k=planWeek();if(!S.weeks[k]||!S.weeks[k].cooked)k=addW(k,-1);while(S.weeks[k]&&S.weeks[k].cooked){streak++;k=addW(k,-1)}}
+ const fake=x=>({id:x.r,name:x.n,base:x.b,protein:x.p,flavor:x.f,veg:(R(x.r).id===x.r?R(x.r).veg:['broccoli']),cheese:R(x.r).id===x.r?R(x.r).cheese:'none',sauce:R(x.r).id===x.r?R(x.r).sauce:'ranch',extras:[]});
+ const head=`<section class="band grape"><div class="wrap">${brand()}<div class="eyebrow">Your bowl history</div><h1>What you've made</h1>
+ <div class="stats"><div><b>${cooked.length}</b><span>weeks prepped</span></div><div><b>${lunches}</b><span>lunches made</span></div><div><b>${tried}</b><span>bowls tried</span></div><div><b>${streak}</b><span>week streak</span></div></div></div></section>`;
+ const favs=allR().filter(r=>S.fav[r.id]);
+ const favHTML=`<div class="hcard"><h3>Favorites</h3><p>${favs.length?'Hearted bowls come up 3× as often in Shuffle.':'Tap the heart on any bowl in the library or a recipe.'}</p>${favs.length?bars(favs.map(r=>({l:r.name,v:logs.filter(x=>x.r===r.id).length,r})).sort((a,b)=>b.v-a.v),'weeks made',o=>bowlSVG(o.r,22)):''}</div>`;
+ if(!cooked.length)return head+`<section class="wrap"><div class="hcard" style="margin-top:18px"><h3>Nothing logged yet</h3><p style="margin:6px 0 0;color:var(--ink);font-size:16px">A week lands here when you check off <b>Cool and pack</b> on the Prep tab, or tap <b>Mark this week as prepped</b> on the Week tab. Then you'll see your most-made bowls, your protein and cuisine mix, lunches per week, and ratings.</p><button class="btn pri cookb" data-a="cook" data-k="${planWeek()}">Mark this week as prepped</button></div>${favHTML}${planned.length?logHTML([],planned,rt):''}</section>`;
+ const top=tally(logs,x=>x.r,x=>x.n).slice(0,6);
+ const prot=tally(logs,x=>x.p,x=>PROT[x.p]?PROT[x.p].n:x.p);
+ const cu=tally(logs,x=>FCUIS[x.f]||'amer',x=>CUIS[FCUIS[x.f]||'amer']);
+ const base=tally(logs,x=>x.b,x=>BASES[x.b]?BASES[x.b].n:x.b);
+ const last=cooked.slice(0,12).reverse();
+ const per=last.map(k=>({k,v:S.weeks[k].log.reduce((a,x)=>a+x.s,0)})),pm=Math.max(1,...per.map(p=>p.v));
+ const loved=Object.entries(rt).filter(([,v])=>v===1).map(([id])=>id),nope=Object.entries(rt).filter(([,v])=>v===-1).map(([id])=>id);
+ const nm=id=>{const l=logs.find(x=>x.r===id);return l?l.n:R(id).name};
+ return head+`<section class="wrap">
+ <h2 class="h2">The breakdown</h2>
+ <div class="hgrid">
+ <div class="hcard" style="--hc:var(--tom)"><h3>Most-made bowls</h3><p>Lunches made, all time</p>${bars(top.map(t=>({l:t.l,v:t.v,x:t.x})),'lunches',o=>bowlSVG(fake(o.x),22))}</div>
+ <div class="hcard" style="--hc:#7B4FD6"><h3>Lunches per week</h3><p>Last ${per.length} prepped week${per.length>1?'s':''}</p><div class="cols">${per.map(p=>`<div class="col" title="${shortD(p.k)}: ${p.v} lunches"><b>${p.v}</b><i style="height:${(p.v/pm*100).toFixed(0)}%"></i><span>${shortD(p.k)}</span></div>`).join('')}</div></div>
+ <div class="hcard" style="--hc:#0E9F8E"><h3>Protein mix</h3><p>Share of lunches by protein</p>${bars(prot,'lunches')}</div>
+ <div class="hcard" style="--hc:#E0820F"><h3>Cuisine mix</h3><p>Share of lunches by cuisine</p>${bars(cu,'lunches')}</div>
+ <div class="hcard" style="--hc:#3F7BE0"><h3>Bases</h3><p>What's under the bowl</p>${bars(base,'lunches')}</div>
+ ${favHTML.replace('class="hcard"','class="hcard" style="--hc:var(--pink)"')}
+ </div>
+ ${loved.length||nope.length?`<div class="hcard"><h3>Your ratings</h3><p>Loved bowls come up more in Shuffle; "Not again" bowls rarely do.</p>${loved.length?`<p style="color:var(--ink);margin:0 0 6px"><b>Loved:</b> ${esc(loved.map(nm).join(', '))}</p>`:''}${nope.length?`<p style="color:var(--ink);margin:0"><b>Not again:</b> ${esc(nope.map(nm).join(', '))}</p>`:''}</div>`:''}
+ ${logHTML(cooked,planned,rt)}
+ </section>`;
+}
+function logHTML(cooked,planned,rt){
+ const all=[...new Set(cooked.concat(planned))].sort().reverse();
+ return`<h2 class="h2">Week by week</h2><p style="color:var(--mute);margin-top:-4px">Rate each bowl after you've eaten it. Planned weeks you never logged show up here too.</p>${all.map(k=>{const w=S.weeks[k],ok=!!(w.cooked&&w.log),items=ok?w.log:w.slots.map((x,i)=>{const r=R(x.r);return{r:r.id,n:r.name,s:servs(w)[i]}});
+  return`<div class="wlog"><header><b>${esc(weekLabel(k).replace('Week of ',''))}</b><span class="tag${ok?' ok':''}">${ok?'Prepped':'Planned'}</span>${ok?'':`<button data-a="cook" data-k="${k}">Mark as prepped</button>`}<button data-a="gowk" data-k="${k}">Open</button></header>
+  ${items.map(x=>`<div class="wb">${bowlSVG(R(x.r).id===x.r?R(x.r):RECIPES[0],44)}<div><b>${esc(x.n)}</b> <small>· ${x.s} lunch${x.s===1?'':'es'}</small>${ok?`<div class="rt"><button data-a="rate" data-k="${k}" data-id="${esc(x.r)}" data-v="1" aria-pressed="${(w.rate||{})[x.r]===1}">Loved it</button><button data-a="rate" data-k="${k}" data-id="${esc(x.r)}" data-v="-1" aria-pressed="${(w.rate||{})[x.r]===-1}">Not again</button></div>`:''}</div></div>`).join('')}</div>`}).join('')||'<p class="empty">No weeks yet.</p>'}`;
+}
+
 /* ---------- modals ---------- */
 function vModal(){
  if(!M)return'';
@@ -564,15 +635,15 @@ function vModal(){
 
 /* ---------- render ---------- */
 function render(){
- const v={week:vWeek,prep:vPrep,shop:vShop,bowls:vBowls,build:vBuild}[TAB]||vWeek;
+ const v={week:vWeek,prep:vPrep,shop:vShop,bowls:vBowls,build:vBuild,history:vHist}[TAB]||vWeek;
  $('#main').innerHTML=v();
  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.t===TAB)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  rModal();
 }
 function rModal(){$('#modal').innerHTML=vModal();document.body.style.overflow=M?'hidden':''}
-function rerender(){const y=window.scrollY,a=document.activeElement,k=a&&a.dataset&&a.dataset.a?`[data-a="${a.dataset.a}"]`+(a.dataset.id?`[data-id="${a.dataset.id}"]`:'')+(a.dataset.i?`[data-i="${a.dataset.i}"]`:'')+(a.dataset.v?`[data-v="${a.dataset.v}"]`:''):null;render();window.scrollTo(0,y);if(k){const n=document.querySelector(k);if(n)n.focus({preventScroll:true})}}
+function rerender(){const y=window.scrollY,a=document.activeElement,k=a&&a.dataset&&a.dataset.a?`[data-a="${a.dataset.a}"]`+(a.dataset.id?`[data-id="${a.dataset.id}"]`:'')+(a.dataset.i?`[data-i="${a.dataset.i}"]`:'')+(a.dataset.v?`[data-v="${a.dataset.v}"]`:'')+(a.dataset.k?`[data-k="${a.dataset.k}"]`:''):null;render();window.scrollTo(0,y);if(k){const n=document.querySelector(k);if(n)n.focus({preventScroll:true})}}
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
-function go(){const h=location.hash.slice(1);TAB=['week','prep','shop','bowls','build'].includes(h)?h:'week';M=null;render();window.scrollTo(0,0)}
+function go(){const h=location.hash.slice(1);TAB=['week','prep','shop','bowls','build','history'].includes(h)?h:'week';M=null;render();window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
 function setSlot(i,id){const w=wk(CUR);if(i>=w.slots.length)w.slots.push({r:id,lock:false});else w.slots[i]={r:id,lock:w.slots[i].lock};S.set.bowls=w.slots.length;w.prep={};save()}
@@ -596,7 +667,10 @@ const act={
  rule:e=>{const g=e.dataset.g,k=e.dataset.v,o=S.set[g];if(o[k]===false)delete o[k];else{const n=Object.keys(g==='prot'?PROT:BASES).filter(x=>o[x]!==false).length;if(n<=1){toast('Keep at least one');return}o[k]=false}save();rModal()},
  close:()=>{M=null;rModal()},
  ovc:(e,ev)=>{if(ev.target===e){M=null;rModal()}},
- ptask:e=>{const w=wk(CUR);if(e.checked)w.prep[e.dataset.id]=1;else delete w.prep[e.dataset.id];save();rerender()},
+ ptask:e=>{const w=wk(CUR);if(e.checked)w.prep[e.dataset.id]=1;else delete w.prep[e.dataset.id];const lg=e.checked&&e.dataset.id==='pack'&&!w.cooked;if(lg){w.cooked=Date.now();snapWeek(CUR)}save();rerender();if(lg)toast('Week logged in History')},
+ cook:e=>{const k=e.dataset.k,w=wk(k);if(w.cooked){delete w.cooked;delete w.log}else{w.cooked=Date.now();snapWeek(k)}const c=CUR;CUR=k;save();CUR=c;rerender();toast(w.cooked?'Logged in History':'Removed from History')},
+ rate:e=>{const w=S.weeks[e.dataset.k];if(!w)return;w.rate=w.rate||{};const v=+e.dataset.v;if(w.rate[e.dataset.id]===v)delete w.rate[e.dataset.id];else w.rate[e.dataset.id]=v;S.u=Date.now();persist();queue();rerender()},
+ gowk:e=>{CUR=e.dataset.k;location.hash='week'},
  preset:()=>{wk(CUR).prep={};save();render()},
  scheck:e=>{const w=wk(CUR);if(e.checked)w.shop[e.dataset.id]=1;else delete w.shop[e.dataset.id];save();rerender()},
  sclear:()=>{wk(CUR).shop={};save();render()},
