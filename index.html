@@ -200,6 +200,7 @@ nav.tabs a{flex:none;max-width:none;min-height:64px;justify-content:center}
 <script>
 {
 /* ---------- helpers ---------- */
+const BUILD='2026-12-15.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const join=a=>a.length<2?(a[0]||''):a.length===2?a[0]+' and '+a[1]:a.slice(0,-1).join(', ')+', and '+a[a.length-1];
@@ -628,7 +629,7 @@ function vModal(){
  if(M.t==='pick'){const w=wk(CUR),cur=w.slots[M.i]&&w.slots[M.i].r;return wrap(`Choose Bowl ${M.i+1}`,allR().map(r=>`<button class="pick" data-a="use" data-id="${esc(r.id)}" data-i="${M.i}"${r.id===cur?' aria-current="true"':''}>${bowlSVG(r,56)}<span><b>${esc(r.name)}${r.id===cur?' (current)':''}</b><small>${esc(compTxt(r))}</small></span></button>`).join(''))}
  if(M.t==='slot'){const w=wk(CUR),r=R(M.id);return wrap(`Add ${r.name} to which bowl?`,w.slots.map((x,i)=>`<button class="pick" data-a="use" data-id="${esc(M.id)}" data-i="${i}">${bowlSVG(R(x.r),56)}<span><b>Replace Bowl ${i+1}</b><small>${esc(R(x.r).name)}${x.lock?' · locked':''}</small></span></button>`).join('')+(w.slots.length<4?`<button class="pick" data-a="useadd" data-id="${esc(M.id)}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/><path d="M28 18v20M18 28h20" stroke="currentColor" stroke-width="3"/></svg><span><b>Add as Bowl ${w.slots.length+1}</b><small>Splits the week across one more bowl</small></span></button>`:''))}
  if(M.t==='rules'){const ch=(grp,obj)=>`<div class="ch">${Object.entries(obj).map(([k,v])=>`<button data-a="rule" data-g="${grp}" data-v="${k}" aria-pressed="${S.set[grp][k]!==false}"><i style="--c:${v.c}"></i>${v.n}</button>`).join('')}</div>`;
-  return wrap('Mix rules',`<h3 class="h3" style="margin-top:0">Variety</h3><div class="ch"><button data-a="mixc" aria-pressed="${S.set.mixc!==false}"><i style="--c:#FF5A36"></i>One bowl per cuisine</button></div><p>Shuffle and Swap won't put two ${Object.values(CUIS).slice(0,2).join(' or two ')} bowls (or any other cuisine) in the same week. If your other rules leave too few choices, it repeats a cuisine only when it has to.</p><h3 class="h3">What can show up</h3><p style="margin-top:0">Shuffle and Swap only pick bowls using what's switched on. Favorites come up three times as often, and each week tries not to repeat a protein or base.</p><h3 class="h3" style="margin-top:8px">Proteins</h3>${ch('prot',PROT)}<h3 class="h3">Bases</h3>${ch('base',BASES)}<h3 class="h3">Backup & restore</h3><p style="margin-top:0">Plans save on this device automatically. To move them to another phone or browser, copy a backup here and paste it there.</p><div class="row"><button class="btn" data-a="bkcopy">Copy backup</button></div><textarea id="bkin" placeholder="Paste a backup here" style="min-height:90px" aria-label="Paste a backup"></textarea><div class="row"><button class="btn" data-a="bkload">Restore backup</button><button class="btn pri" data-a="close">Done</button></div>`)}
+  return wrap('Mix rules',`<h3 class="h3" style="margin-top:0">Variety</h3><div class="ch"><button data-a="mixc" aria-pressed="${S.set.mixc!==false}"><i style="--c:#FF5A36"></i>One bowl per cuisine</button></div><p>Shuffle and Swap won't put two ${Object.values(CUIS).slice(0,2).join(' or two ')} bowls (or any other cuisine) in the same week. If your other rules leave too few choices, it repeats a cuisine only when it has to.</p><h3 class="h3">What can show up</h3><p style="margin-top:0">Shuffle and Swap only pick bowls using what's switched on. Favorites come up three times as often, and each week tries not to repeat a protein or base.</p><h3 class="h3" style="margin-top:8px">Proteins</h3>${ch('prot',PROT)}<h3 class="h3">Bases</h3>${ch('base',BASES)}<p style="color:var(--mute);font-size:13px;margin:18px 0 0">Version ${BUILD}</p><h3 class="h3">Backup & restore</h3><p style="margin-top:0">Plans save on this device automatically. To move them to another phone or browser, copy a backup here and paste it there.</p><div class="row"><button class="btn" data-a="bkcopy">Copy backup</button></div><textarea id="bkin" placeholder="Paste a backup here" style="min-height:90px" aria-label="Paste a backup"></textarea><div class="row"><button class="btn" data-a="bkload">Restore backup</button><button class="btn pri" data-a="close">Done</button></div>`)}
  if(M.t==='copy')return wrap('Copy your list',`<p style="margin-top:0">Select all and copy:</p><textarea readonly id="cpy">${esc(M.txt)}</textarea>`);
  return'';
 }
@@ -694,6 +695,24 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&M){M=null;rModal(
 window.addEventListener('hashchange',go);
 document.addEventListener('toggle',ev=>{if(ev.target.classList&&ev.target.classList.contains('pan'))PANOPEN=ev.target.open},true);
 go();
+
+/* ---------- self-update (Home Screen app) ---------- */
+let lastChk=0;
+function checkUpdate(force){
+ if(!/\.github\.io$/.test(location.hostname))return;
+ const now=Date.now();if(!force&&now-lastChk<60000)return;lastChk=now;
+ fetch(location.pathname+'?check='+now,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+  const m=/const BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;
+  const key='bw-tried-'+m[1];let tried=false;try{tried=sessionStorage.getItem(key)}catch(e){}
+  const go_=()=>{try{sessionStorage.setItem(key,'1')}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)};
+  const a=document.activeElement,busy=M||(a&&a.tagName==='INPUT'&&a.type!=='checkbox')||(a&&a.tagName==='TEXTAREA');
+  if(!tried&&!busy){go_();return}
+  if(!$('#upd')){const b=document.createElement('button');b.id='upd';b.className='btn pri';b.textContent='New version ready. Tap to update';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.25)';b.onclick=go_;document.body.appendChild(b)}
+ }).catch(()=>{});
+}
+setTimeout(()=>checkUpdate(true),1200);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+window.addEventListener('pageshow',e=>{if(e.persisted)checkUpdate(true)});
 
 /* ---------- shared sync ---------- */
 (async()=>{let db=null;try{if(window.claude&&claude.use)db=await claude.use('db')}catch(e){}
