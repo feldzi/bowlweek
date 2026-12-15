@@ -264,6 +264,9 @@ sesame:{n:'Sesame ginger',c:'#2EC4B6',dry:[['soy','1T'],['sesoil','1t'],['ginger
 lemonherb:{n:'Lemon herb',c:'#B5D334',dry:[['lemon','1T'],['dill','1t'],['garlicp','1/2t'],['salt','1/2t'],['pepper','1/4t']]},
 shawarma:{n:'Shawarma',c:'#FFB627',dry:[['cumin','1t'],['paprika','1t'],['turmeric','1/2t'],['cinnamon','1/8t'],['garlicp','1/2t'],['salt','1/2t'],['lemon','1T']]}
 };
+const CUIS={mex:'Mexican',asian:'Asian',med:'Mediterranean',ital:'Italian',amer:'American'};
+const FCUIS={taco:'mex',korean:'asian',teriyaki:'asian',honey:'asian',sesame:'asian',greek:'med',lemonherb:'med',shawarma:'med',italian:'ital',bbq:'amer',buffalo:'amer',cajun:'amer'};
+const cuis=r=>FCUIS[r.flavor]||'amer';
 const VEG={
 broccoli:{n:'Broccoli',m:'roast',t:20,c:'#3FA34D',ing:[['broccoli','1c']]},
 pepper:{n:'Bell pepper',m:'roast',t:20,c:'#E63946',ing:[['bellpep','1/2ct']],cut:'sliced'},
@@ -417,7 +420,10 @@ const allR=()=>RECIPES.concat(S.custom);
 const R=id=>id==='preview'?{...B,id:'preview',name:B.name||autoName(B)}:(allR().find(r=>r.id===id)||RECIPES[0]);
 const allowed=r=>S.set.prot[r.protein]!==false&&S.set.base[r.base]!==false;
 function wpick(a,rnd){const ws=a.map(r=>S.fav[r.id]?3:1);let t=ws.reduce((x,y)=>x+y,0)*rnd();for(let i=0;i<a.length;i++){t-=ws[i];if(t<=0)return a[i]}return a[a.length-1]}
-function pickSome(n,rnd,taken,excl=[]){const out=[];for(let i=0;i<n;i++){const used=taken.concat(out);let pool=allR().filter(r=>allowed(r)&&!excl.includes(r.id)&&!used.some(u=>u.id===r.id));if(!pool.length)pool=allR().filter(r=>!used.some(u=>u.id===r.id));if(!pool.length)pool=allR();const strict=pool.filter(r=>!used.some(u=>u.protein===r.protein||u.base===r.base)),mid=pool.filter(r=>!used.some(u=>u.protein===r.protein));out.push(wpick(strict.length?strict:mid.length?mid:pool,rnd))}return out}
+function pickSome(n,rnd,taken,excl=[]){const out=[],mixC=S.set.mixc!==false;for(let i=0;i<n;i++){const used=taken.concat(out);let pool=allR().filter(r=>allowed(r)&&!excl.includes(r.id)&&!used.some(u=>u.id===r.id));if(!pool.length)pool=allR().filter(r=>!used.some(u=>u.id===r.id));if(!pool.length)pool=allR();
+ const nc=r=>!mixC||!used.some(u=>cuis(u)===cuis(r)),np=r=>!used.some(u=>u.protein===r.protein),nb=r=>!used.some(u=>u.base===r.base);
+ const tiers=[r=>nc(r)&&np(r)&&nb(r),r=>nc(r)&&np(r),r=>nc(r),r=>np(r)&&nb(r),r=>np(r),()=>true];
+ let pk=pool;for(const t of tiers){const f=pool.filter(t);if(f.length){pk=f;break}}out.push(wpick(pk,rnd))}return out}
 
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -484,7 +490,7 @@ function vWeek(){
  <div class="slots">${w.slots.map((x,i)=>{const r=R(x.r),c=compile(r,sv[i]);return`<article class="slot" style="--ac:${FLAV[r.flavor].c}">
   <button class="sbowl" data-a="open" data-id="${esc(r.id)}" data-s="${sv[i]}" aria-label="Open ${esc(r.name)}">${bowlSVG(r,156)}</button>
   <div><div class="sk">Bowl ${i+1} · ${sv[i]} lunch${sv[i]===1?'':'es'}</div><h3>${esc(r.name)}</h3><p class="comp">${esc(compTxt(r))}</p>
-  <div class="chips"><span>${c.t} min</span><span>Keeps ${c.keep} days</span>${S.fav[r.id]?'<span>Favorite</span>':''}</div>
+  <div class="chips"><span>${CUIS[cuis(r)]}</span><span>${c.t} min</span><span>Keeps ${c.keep} days</span>${S.fav[r.id]?'<span>Favorite</span>':''}</div>
   <div class="sact"><button data-a="open" data-id="${esc(r.id)}" data-s="${sv[i]}">Recipe</button><button data-a="swap" data-i="${i}">Swap</button><button data-a="pick" data-i="${i}">Choose</button><button data-a="lock" data-i="${i}" aria-pressed="${!!x.lock}">${x.lock?'Locked':'Lock'}</button></div></div></article>`}).join('')}</div>
  <h2 class="h2">Lunch lineup</h2>
  <div class="days" style="--n:${S.set.days}">${dm.map((d,di)=>{const u=[...new Set(d)];return`<div class="day"><b>${DN[di]}</b>${u.map(i=>{const c=d.filter(x=>x===i).length;return`<i>${bowlSVG(R(w.slots[i].r),42)}</i><small>Bowl ${i+1}${S.set.people>1&&u.length>1?' ×'+c:''}</small>`}).join('')}</div>`}).join('')}</div>
@@ -521,9 +527,9 @@ function vBowls(){
  <section class="wrap"><div class="fl ch" id="flt">${fltChips()}</div><div class="grid" id="grid">${gridHTML()}</div></section>`;
 }
 function fltChips(){const o=[['all','All'],['fav','Favorites'],['mine','My bowls'],...Object.entries(PROT).map(([k,p])=>[k,p.n])];return o.map(([k,n])=>`<button data-a="flt" data-v="${k}" aria-pressed="${FL.p===k}">${n}</button>`).join('')}
-function gridHTML(){const q=FL.q.trim().toLowerCase();const list=allR().filter(r=>(FL.p==='all'||(FL.p==='fav'?S.fav[r.id]:FL.p==='mine'?r.id.startsWith('c_'):r.protein===FL.p))&&(!q||(r.name+' '+compTxt(r)+' '+FLAV[r.flavor].n+' '+SAUCE[r.sauce].n).toLowerCase().includes(q)));
+function gridHTML(){const q=FL.q.trim().toLowerCase();const list=allR().filter(r=>(FL.p==='all'||(FL.p==='fav'?S.fav[r.id]:FL.p==='mine'?r.id.startsWith('c_'):r.protein===FL.p))&&(!q||(r.name+' '+compTxt(r)+' '+FLAV[r.flavor].n+' '+SAUCE[r.sauce].n+' '+CUIS[cuis(r)]).toLowerCase().includes(q)));
  if(!list.length)return`<p class="empty">No bowls match. ${FL.p==='mine'?'Make one in the Build tab.':'Try another filter.'}</p>`;
- return list.map(r=>`<div class="card" style="--ac:${FLAV[r.flavor].c}"><button class="op" data-a="open" data-id="${esc(r.id)}">${bowlSVG(r,200)}<h3>${esc(r.name)}</h3><small>${esc(PROT[r.protein].n)} · ${esc(BASES[r.base].n)} · ${esc(SAUCE[r.sauce].n)}</small></button><button class="fav" data-a="fav" data-id="${esc(r.id)}" aria-pressed="${!!S.fav[r.id]}" aria-label="Favorite ${esc(r.name)}">${heart}</button></div>`).join('')}
+ return list.map(r=>`<div class="card" style="--ac:${FLAV[r.flavor].c}"><button class="op" data-a="open" data-id="${esc(r.id)}">${bowlSVG(r,200)}<h3>${esc(r.name)}</h3><small>${CUIS[cuis(r)]} · ${esc(PROT[r.protein].n)} · ${esc(BASES[r.base].n)} · ${esc(SAUCE[r.sauce].n)}</small></button><button class="fav" data-a="fav" data-id="${esc(r.id)}" aria-pressed="${!!S.fav[r.id]}" aria-label="Favorite ${esc(r.name)}">${heart}</button></div>`).join('')}
 const autoName=b=>`${FLAV[b.flavor].n} ${PROT[b.protein].sh} ${BASES[b.base].sh} Bowl`.replace(/\b\w/g,c=>c.toUpperCase());
 function vBuild(){
  const g=(title,grp,obj,multi,note)=>`<div class="bsec"><h3>${title}${note?`<small>${note}</small>`:''}</h3><div class="ch">${Object.entries(obj).map(([k,v])=>`<button data-a="bsel" data-g="${grp}" data-v="${k}" aria-pressed="${multi?B[grp].includes(k):B[grp]===k}"><i style="--c:${v.c}"></i>${v.n}</button>`).join('')}</div></div>`;
@@ -551,7 +557,7 @@ function vModal(){
  if(M.t==='pick'){const w=wk(CUR),cur=w.slots[M.i]&&w.slots[M.i].r;return wrap(`Choose Bowl ${M.i+1}`,allR().map(r=>`<button class="pick" data-a="use" data-id="${esc(r.id)}" data-i="${M.i}"${r.id===cur?' aria-current="true"':''}>${bowlSVG(r,56)}<span><b>${esc(r.name)}${r.id===cur?' (current)':''}</b><small>${esc(compTxt(r))}</small></span></button>`).join(''))}
  if(M.t==='slot'){const w=wk(CUR),r=R(M.id);return wrap(`Add ${r.name} to which bowl?`,w.slots.map((x,i)=>`<button class="pick" data-a="use" data-id="${esc(M.id)}" data-i="${i}">${bowlSVG(R(x.r),56)}<span><b>Replace Bowl ${i+1}</b><small>${esc(R(x.r).name)}${x.lock?' · locked':''}</small></span></button>`).join('')+(w.slots.length<4?`<button class="pick" data-a="useadd" data-id="${esc(M.id)}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/><path d="M28 18v20M18 28h20" stroke="currentColor" stroke-width="3"/></svg><span><b>Add as Bowl ${w.slots.length+1}</b><small>Splits the week across one more bowl</small></span></button>`:''))}
  if(M.t==='rules'){const ch=(grp,obj)=>`<div class="ch">${Object.entries(obj).map(([k,v])=>`<button data-a="rule" data-g="${grp}" data-v="${k}" aria-pressed="${S.set[grp][k]!==false}"><i style="--c:${v.c}"></i>${v.n}</button>`).join('')}</div>`;
-  return wrap('Mix rules',`<p style="margin-top:0">Shuffle and Swap only pick bowls using what's switched on. Favorites come up three times as often, and each week tries not to repeat a protein or base.</p><h3 class="h3" style="margin-top:8px">Proteins</h3>${ch('prot',PROT)}<h3 class="h3">Bases</h3>${ch('base',BASES)}<h3 class="h3">Backup & restore</h3><p style="margin-top:0">Plans save on this device automatically. To move them to another phone or browser, copy a backup here and paste it there.</p><div class="row"><button class="btn" data-a="bkcopy">Copy backup</button></div><textarea id="bkin" placeholder="Paste a backup here" style="min-height:90px" aria-label="Paste a backup"></textarea><div class="row"><button class="btn" data-a="bkload">Restore backup</button><button class="btn pri" data-a="close">Done</button></div>`)}
+  return wrap('Mix rules',`<h3 class="h3" style="margin-top:0">Variety</h3><div class="ch"><button data-a="mixc" aria-pressed="${S.set.mixc!==false}"><i style="--c:#FF5A36"></i>One bowl per cuisine</button></div><p>Shuffle and Swap won't put two ${Object.values(CUIS).slice(0,2).join(' or two ')} bowls (or any other cuisine) in the same week. If your other rules leave too few choices, it repeats a cuisine only when it has to.</p><h3 class="h3">What can show up</h3><p style="margin-top:0">Shuffle and Swap only pick bowls using what's switched on. Favorites come up three times as often, and each week tries not to repeat a protein or base.</p><h3 class="h3" style="margin-top:8px">Proteins</h3>${ch('prot',PROT)}<h3 class="h3">Bases</h3>${ch('base',BASES)}<h3 class="h3">Backup & restore</h3><p style="margin-top:0">Plans save on this device automatically. To move them to another phone or browser, copy a backup here and paste it there.</p><div class="row"><button class="btn" data-a="bkcopy">Copy backup</button></div><textarea id="bkin" placeholder="Paste a backup here" style="min-height:90px" aria-label="Paste a backup"></textarea><div class="row"><button class="btn" data-a="bkload">Restore backup</button><button class="btn pri" data-a="close">Done</button></div>`)}
  if(M.t==='copy')return wrap('Copy your list',`<p style="margin-top:0">Select all and copy:</p><textarea readonly id="cpy">${esc(M.txt)}</textarea>`);
  return'';
 }
@@ -586,6 +592,7 @@ const act={
  addw:e=>{M={t:'slot',id:e.dataset.id};rModal()},
  del:e=>{S.custom=S.custom.filter(r=>r.id!==e.dataset.id);delete S.fav[e.dataset.id];Object.values(S.weeks).forEach(w=>w.slots.forEach(x=>{if(x.r===e.dataset.id)x.r=RECIPES[0].id}));save();M=null;render();toast('Bowl deleted')},
  rules:()=>{M={t:'rules'};rModal()},
+ mixc:()=>{S.set.mixc=S.set.mixc===false;save();rModal()},
  rule:e=>{const g=e.dataset.g,k=e.dataset.v,o=S.set[g];if(o[k]===false)delete o[k];else{const n=Object.keys(g==='prot'?PROT:BASES).filter(x=>o[x]!==false).length;if(n<=1){toast('Keep at least one');return}o[k]=false}save();rModal()},
  close:()=>{M=null;rModal()},
  ovc:(e,ev)=>{if(ev.target===e){M=null;rModal()}},
